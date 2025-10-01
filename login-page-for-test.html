@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login-container {
+      background: white;
+      padding: 2rem;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      width: 320px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.75rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background-color: #4caf50;
+      border: none;
+      color: white;
+      font-size: 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    pre, #fullCookies {
+      background: #eee;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" value="neha.kapoor@testmail.com" required />
+      <input type="password" id="password" placeholder="Password" value="Welcome@123" required />
+      <button type="submit">Login</button>
+    </form>
+    <pre id="output"></pre>
+    <div>
+      <h3>All Cookies:</h3>
+      <pre id="fullCookies">No cookies yet</pre>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").onsubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("http://localhost:8080/api/v1/auth/signin/passenger", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        }
+
+        const data = await res.json();
+        document.getElementById("output").textContent = "JSON response:\n" + JSON.stringify(data, null, 2);
+
+        // Show jwtToken cookie if readable (httpOnly=false)
+        const jwtToken = document.cookie
+          .split("; ")
+          .find(cookie => cookie.startsWith("jwtToken="))
+          ?.split("=")[1] || "No Token Found";
+        document.getElementById("output").textContent += "\n\njwtToken cookie value: " + jwtToken;
+
+        // Show full cookie string
+        document.getElementById("fullCookies").textContent = document.cookie || "No cookies found";
+
+      } catch (err) {
+        document.getElementById("output").textContent = 'Error: ' + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
